@@ -1,7 +1,7 @@
 {
   "name": "stellar-pocketpay-sdk",
   "version": "1.0.0",
-  "description": "Reusable TypeScript SDK for Stellar PocketPay — wallet management, XLM payments, transaction history, and Soroban vault interactions on Stellar Testnet.",
+  "description": "Reusable TypeScript SDK for Stellar PocketPay \u2014 wallet management, XLM payments, transaction history, and Soroban vault interactions on Stellar Testnet.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -57,7 +57,8 @@
   "homepage": "https://github.com/Stellar-PocketPay/stellar-pocketpay-sdk#readme",
   "dependencies": {
     "@stellar/stellar-sdk": "^13.1.0",
-    "dotenv": "^16.5.0"
+    "dotenv": "^16.5.0",
+    "node-fetch": "^3.3.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.17",
