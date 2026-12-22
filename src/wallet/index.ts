@@ -16,7 +16,7 @@ import * as StellarSDK from '@stellar/stellar-sdk';
 import { getHorizonServer, getFriendbotUrl, resolveConfig } from '../config';
 import {
   WalletKeypair, AccountBalance, AssetBalance,
-  BalanceResult, FundResult, PocketPayError, SDKConfig, PocketPayResult, EnhancedPocketPayResult,
+  BalanceResult, AccountStatusResult, FundResult, PocketPayError, SDKConfig, PocketPayResult, EnhancedPocketPayResult,
 } from '../types';
 import {
   validatePublicKey,
@@ -225,6 +225,61 @@ export async function getBalanceOrUnfunded(
       return { status: 'unfunded' as const, publicKey };
     }
     throw error;
+  }
+}
+
+/**
+ * Checks whether a Stellar account exists (is active and funded) on the ledger
+ * without making consumers interpret balance errors.
+ *
+ * The public key is validated first; an invalid key throws a `PocketPayError`
+ * with code `INVALID_PUBLIC_KEY`. For valid keys the helper queries Horizon and
+ * resolves to a typed {@link AccountStatusResult}:
+ *
+ * - `{ status: "active", publicKey }` — the account exists on-chain.
+ * - `{ status: "not_found", publicKey }` — Horizon returned 404 (unfunded).
+ * - `{ status: "error", publicKey, error }` — lookup failed for another reason
+ *   (network failure, 5xx, timeout, etc.); `error` is the underlying
+ *   `PocketPayError`.
+ *
+ * Unlike {@link getBalanceOrUnfunded}, non-404 failures are returned as an
+ * `"error"` status rather than thrown, making this safe for onboarding flows
+ * that need a single exhaustive branch.
+ *
+ * @param publicKey - Stellar public key (G...)
+ * @param config - Optional SDK config overrides
+ * @returns A typed {@link AccountStatusResult}
+ * @throws {PocketPayError} with code `INVALID_PUBLIC_KEY` for malformed keys
+ *
+ * @example
+ * ```ts
+ * const result = await getAccountStatus(wallet.publicKey);
+ * if (result.status === 'active') {
+ *   // account is funded and ready
+ * } else if (result.status === 'not_found') {
+ *   await fundTestnetAccount(wallet.publicKey);
+ * } else {
+ *   console.error('Lookup failed:', result.error?.code);
+ * }
+ * ```
+ */
+export async function getAccountStatus(
+  publicKey: string,
+  config?: Partial<SDKConfig>,
+): Promise<AccountStatusResult> {
+  validatePublicKey(publicKey);
+  try {
+    await _loadAccountBalance(publicKey, config);
+    return { status: 'active', publicKey };
+  } catch (error) {
+    if (error instanceof PocketPayError && error.code === 'ACCOUNT_NOT_FOUND') {
+      return { status: 'not_found', publicKey };
+    }
+    const pocketErr =
+      error instanceof PocketPayError
+        ? error
+        : wrapError(error, 'Failed to fetch account status', 'ACCOUNT_STATUS_ERROR');
+    return { status: 'error', publicKey, error: pocketErr };
   }
 }
 

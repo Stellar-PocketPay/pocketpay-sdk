@@ -158,6 +158,33 @@ Imports a wallet and returns an enhanced result with warnings and recovery hints
 Imports a wallet and returns an enhanced result with warnings and recovery hints without throwing.
 - **Returns**: `EnhancedPocketPayResult<WalletKeypair>`.
 
+## Account Activation Status API
+
+### `getAccountStatus(publicKey, config?)`
+
+Checks whether a Stellar account exists and is funded on the ledger, without requiring consumers to interpret balance errors. Validates the public key, queries Horizon, and returns a typed status instead of throwing for unfunded accounts.
+
+- **Parameters**:
+  - `publicKey: string` — Stellar public key (`G...`). Invalid keys throw `PocketPayError` with code `INVALID_PUBLIC_KEY`.
+  - `config?: Partial<SDKConfig>` — Optional SDK config overrides (network, Horizon URL, timeout).
+- **Returns**: `Promise<AccountStatusResult>`, where `status` is one of:
+  - `'active'` — the account exists and is funded on-chain.
+  - `'not_found'` — Horizon returned 404 (unfunded / never funded).
+  - `'error'` — the lookup failed for another reason; `error` holds the underlying `PocketPayError`.
+
+```ts
+import { getAccountStatus, fundTestnetAccount } from 'stellar-pocketpay-sdk';
+
+const result = await getAccountStatus(wallet.publicKey);
+if (result.status === 'active') {
+  // Account is ready to transact
+} else if (result.status === 'not_found') {
+  await fundTestnetAccount(wallet.publicKey);
+} else {
+  console.error('Lookup failed:', result.error?.code);
+}
+```
+
 ## Account Sequence & Concurrency API
 
 ### `SequenceProvider`
