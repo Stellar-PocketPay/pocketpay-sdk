@@ -185,4 +185,40 @@ Validates that a candidate sequence number is a valid unsigned decimal integer. 
 
 Returns `true` if an error corresponds to a stale sequence (`ErrorCode.TX_BAD_SEQUENCE`), indicating that the transaction envelope must be rebuilt with a fresh sequence number rather than blindly resubmitted.
 
+## Explorer URL Helpers
+
+Reusable helpers for building Stellar.Expert explorer URLs for accounts and transactions. Both helpers default to **Testnet** to match the SDK's Testnet focus and throw a `PocketPayError` on invalid input (`INVALID_PUBLIC_KEY`, `INVALID_TRANSACTION_HASH`, `INVALID_NETWORK`).
+
+### `getAccountExplorerUrl(publicKey, network?)`
+
+Builds a Stellar.Expert URL for an account. Defaults to `'testnet'`.
+
+```ts
+import { getAccountExplorerUrl } from 'stellar-pocketpay-sdk';
+
+// Testnet (default)
+getAccountExplorerUrl('GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN');
+// => 'https://stellar.expert/explorer/testnet/account/GA5ZSE...KZVN'
+
+// Mainnet
+getAccountExplorerUrl('GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN', 'mainnet');
+// => 'https://stellar.expert/explorer/public/account/GA5ZSE...KZVN'
+```
+
+### `getTransactionExplorerUrl(hash, network?)`
+
+Builds a Stellar.Expert URL for a transaction. Defaults to `'testnet'`.
+
+```ts
+import { getTransactionExplorerUrl } from 'stellar-pocketpay-sdk';
+
+// Testnet (default)
+getTransactionExplorerUrl('0000000000000000000000000000000000000000000000000000000000000000');
+// => 'https://stellar.expert/explorer/testnet/tx/0000...0000'
+
+// Mainnet
+getTransactionExplorerUrl('0000000000000000000000000000000000000000000000000000000000000000', 'mainnet');
+// => 'https://stellar.expert/explorer/public/tx/0000...0000'
+```
+
 
