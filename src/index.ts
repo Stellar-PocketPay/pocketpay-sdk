@@ -500,6 +500,8 @@ export {
   getAccountExplorerLink,
   getTransactionExplorerLink,
   getOperationExplorerLink,
+  getAccountExplorerUrl,
+  getTransactionExplorerUrl,
   // Redaction
   redactSecretKey,
   redactSensitiveValue,

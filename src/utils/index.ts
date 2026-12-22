@@ -536,6 +536,8 @@ export {
   getAccountExplorerLink,
   getTransactionExplorerLink,
   getOperationExplorerLink,
+  getAccountExplorerUrl,
+  getTransactionExplorerUrl,
 } from './explorer';
 export * from './assetHelpers';
 

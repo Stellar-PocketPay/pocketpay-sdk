@@ -4,10 +4,27 @@ import { StellarNetwork, PocketPayError } from '../types';
 /** Base URL for Stellar.Expert block explorer */
 const STELLAR_EXPERT_BASE = 'https://stellar.expert/explorer';
 
+function validateNetworkLocal(network: StellarNetwork): void {
+  if (network !== 'testnet' && network !== 'mainnet') {
+    throw new PocketPayError(
+      `Unsupported network: "${network}". Supported networks: testnet, mainnet`,
+      'INVALID_NETWORK',
+      {
+        validation: {
+          field: 'network',
+          reason: 'unsupported',
+          value: String(network),
+        },
+      },
+    );
+  }
+}
+
 /**
  * Builds a Stellar.Expert explorer link for a given resource.
  */
 function buildExplorerLink(network: StellarNetwork, resource: string, id: string): string {
+  validateNetworkLocal(network);
   // Stellar.Expert uses 'public' for mainnet, 'testnet' for testnet
   const networkSegment = network === 'mainnet' ? 'public' : 'testnet';
   return `${STELLAR_EXPERT_BASE}/${networkSegment}/${resource}/${id}`;
@@ -82,4 +99,52 @@ export function getOperationExplorerLink(operationId: string, network: StellarNe
     );
   }
   return buildExplorerLink(network, 'op', operationId);
+}
+
+/**
+ * Generates a Stellar.Expert explorer URL for a Stellar account.
+ *
+ * Defaults to Testnet to match the SDK's Testnet focus. Pass `'mainnet'` to
+ * generate a Mainnet (public) explorer URL instead.
+ *
+ * @param publicKey - The Stellar public key (G...)
+ * @param network - The Stellar network ('testnet' | 'mainnet'), defaults to 'testnet'
+ * @returns The full explorer URL string
+ * @throws PocketPayError if the public key or network is invalid
+ *
+ * @example
+ * ```ts
+ * getAccountExplorerUrl('GA5ZSE...KZVN');
+ * // => 'https://stellar.expert/explorer/testnet/account/GA5ZSE...KZVN'
+ * ```
+ */
+export function getAccountExplorerUrl(
+  publicKey: string,
+  network: StellarNetwork = 'testnet',
+): string {
+  return getAccountExplorerLink(publicKey, network);
+}
+
+/**
+ * Generates a Stellar.Expert explorer URL for a Stellar transaction.
+ *
+ * Defaults to Testnet to match the SDK's Testnet focus. Pass `'mainnet'` to
+ * generate a Mainnet (public) explorer URL instead.
+ *
+ * @param hash - The 64-character transaction hash
+ * @param network - The Stellar network ('testnet' | 'mainnet'), defaults to 'testnet'
+ * @returns The full explorer URL string
+ * @throws PocketPayError if the transaction hash or network is invalid
+ *
+ * @example
+ * ```ts
+ * getTransactionExplorerUrl('ab'.repeat(32));
+ * // => 'https://stellar.expert/explorer/testnet/tx/abab...'
+ * ```
+ */
+export function getTransactionExplorerUrl(
+  hash: string,
+  network: StellarNetwork = 'testnet',
+): string {
+  return getTransactionExplorerLink(hash, network);
 }

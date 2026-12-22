@@ -3,6 +3,8 @@ import {
 getAccountExplorerLink,
 getTransactionExplorerLink,
 getOperationExplorerLink,
+getAccountExplorerUrl,
+getTransactionExplorerUrl,
 } from '../src/utils/explorer';
 
 describe('Explorer Link Builders (Issue #140)', () => {
@@ -60,6 +62,44 @@ describe('Explorer Link Builders (Issue #140)', () => {
         .toThrowError(/Invalid operation ID/);
       expect(() => getOperationExplorerLink('', 'testnet'))
         .toThrowError(/Invalid operation ID/);
+    });
+  });
+
+  describe('getAccountExplorerUrl', () => {
+    it('defaults to testnet', () => {
+      expect(getAccountExplorerUrl(TEST_PUBLIC_KEY))
+        .toBe(`https://stellar.expert/explorer/testnet/account/${TEST_PUBLIC_KEY}`);
+    });
+
+    it('supports explicit mainnet', () => {
+      expect(getAccountExplorerUrl(TEST_PUBLIC_KEY, 'mainnet'))
+        .toBe(`https://stellar.expert/explorer/public/account/${TEST_PUBLIC_KEY}`);
+    });
+
+    it('throws on invalid public key or network', () => {
+      expect(() => getAccountExplorerUrl('invalid'))
+        .toThrowError(/Invalid Stellar public key/);
+      expect(() => getAccountExplorerUrl(TEST_PUBLIC_KEY, 'devnet' as any))
+        .toThrowError(/Unsupported network/);
+    });
+  });
+
+  describe('getTransactionExplorerUrl', () => {
+    it('defaults to testnet', () => {
+      expect(getTransactionExplorerUrl(TEST_TX_HASH))
+        .toBe(`https://stellar.expert/explorer/testnet/tx/${TEST_TX_HASH}`);
+    });
+
+    it('supports explicit mainnet', () => {
+      expect(getTransactionExplorerUrl(TEST_TX_HASH, 'mainnet'))
+        .toBe(`https://stellar.expert/explorer/public/tx/${TEST_TX_HASH}`);
+    });
+
+    it('throws on invalid transaction hash or network', () => {
+      expect(() => getTransactionExplorerUrl('too-short'))
+        .toThrowError(/Invalid transaction hash/);
+      expect(() => getTransactionExplorerUrl(TEST_TX_HASH, 'devnet' as any))
+        .toThrowError(/Unsupported network/);
     });
   });
 });
