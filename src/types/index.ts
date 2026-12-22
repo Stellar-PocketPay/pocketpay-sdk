@@ -158,6 +158,46 @@ export type BalanceResult =
       publicKey: string;
     };
 
+// ─── Account Activation Status ──────────────────────────────────────────────
+
+/**
+ * Activation status of a Stellar account returned by {@link getAccountStatus}.
+ *
+ * - `"active"` - the account exists and is funded on the ledger.
+ * - `"not_found"` - Horizon returned 404; the account has never been funded.
+ * - `"error"` - the lookup failed for another reason (network, 5xx, etc.).
+ */
+export type AccountStatus = 'active' | 'not_found' | 'error';
+
+/**
+ * Result of {@link getAccountStatus}.
+ *
+ * Invalid public keys are rejected up front (the helper throws a
+ * {@link PocketPayError} with code `INVALID_PUBLIC_KEY`), so a resolved result
+ * only carries one of the three {@link AccountStatus} values. When `status` is
+ * `"error"`, `error` holds the underlying {@link PocketPayError}.
+ *
+ * @example
+ * ```ts
+ * const result = await getAccountStatus(wallet.publicKey);
+ * if (result.status === 'active') {
+ *   console.log('Account is live on the ledger');
+ * } else if (result.status === 'not_found') {
+ *   await fundTestnetAccount(wallet.publicKey);
+ * } else {
+ *   console.error(result.error?.code);
+ * }
+ * ```
+ */
+export interface AccountStatusResult {
+  /** Whether the account is active, missing, or the lookup errored. */
+  status: AccountStatus;
+  /** The queried public key. */
+  publicKey: string;
+  /** Underlying error when `status` is `"error"`; absent otherwise. */
+  error?: PocketPayError | undefined;
+}
+
 // ─── Memo ───────────────────────────────────────────────────────────────────
 
 /**
